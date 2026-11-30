@@ -14,6 +14,7 @@ import sys
 
 DEFAULT_ENTRADA = "entrada.in"
 DEFAULT_COLORES = "colores.in"
+COLORES_DEFECTO = ["Rojo", "Azul", "Verde", "Amarillo"]
 
 PALETA = {
     "rojo": "#e74c3c",
@@ -603,24 +604,41 @@ def _dist_segmento(p, a, b):
 
 # --------------------------------------------------------------------------
 
-def leer(ruta, parser, defecto):
+def leer(ruta, parser):
+    with open(ruta, encoding="utf-8") as f:
+        return parser(f.read())
+
+
+def leer_o_defecto(ruta, ruta_defecto, parser, defecto, descripcion):
+    """Si el usuario indicó `ruta`, debe existir. Si no, usa `ruta_defecto` o, si
+    tampoco existe, `defecto` avisando por stderr."""
+    if ruta is not None:
+        return leer(ruta, parser)
     try:
-        with open(ruta, encoding="utf-8") as f:
-            return parser(f.read())
+        return leer(ruta_defecto, parser)
     except FileNotFoundError:
+        print(f"Aviso: no se encontró {ruta_defecto}; se usa {descripcion}.", file=sys.stderr)
         return defecto
 
 
 def main(argv=None):
     p = argparse.ArgumentParser(description="Teorema de los 4 colores (versión visual)")
-    p.add_argument("entrada", nargs="?", default=DEFAULT_ENTRADA)
-    p.add_argument("colores", nargs="?", default=DEFAULT_COLORES)
+    p.add_argument("entrada", nargs="?", help=f"archivo de grafo (por defecto {DEFAULT_ENTRADA})")
+    p.add_argument("colores", nargs="?", help=f"archivo de colores (por defecto {DEFAULT_COLORES})")
     p.add_argument("--consola", action="store_true", help="imprime el resultado sin interfaz gráfica")
     p.add_argument("--backtracking", action="store_true", help="usa backtracking en modo consola")
     args = p.parse_args(argv)
 
-    grafo = leer(args.entrada, parse_entrada, EJEMPLO)
-    colores = leer(args.colores, parse_colores, []) or ["Rojo", "Azul", "Verde", "Amarillo"]
+    try:
+        grafo = leer_o_defecto(args.entrada, DEFAULT_ENTRADA, parse_entrada, EJEMPLO, "el grafo de ejemplo")
+        colores = leer_o_defecto(args.colores, DEFAULT_COLORES, parse_colores, COLORES_DEFECTO,
+                                 "Rojo, Azul, Verde y Amarillo")
+    except (OSError, ValueError) as e:
+        print(f"Error al leer los archivos: {e}", file=sys.stderr)
+        return 2
+    if not colores:
+        print("Error: el archivo de colores está vacío.", file=sys.stderr)
+        return 2
 
     if args.consola:
         algoritmo = colorear_backtracking if args.backtracking else colorear_voraz
