@@ -21,6 +21,10 @@ class ParseTest(unittest.TestCase):
         grafo = parse_entrada("10 12 |\n")
         self.assertEqual(grafo, {10: [12], 12: [10]})
 
+    def test_registros_en_misma_linea_y_multilinea(self):
+        grafo = parse_entrada("1 2 | 2 1 3 |\n3\n2 |")
+        self.assertEqual(grafo, {1: [2], 2: [1, 3], 3: [2]})
+
     def test_colores(self):
         self.assertEqual(parse_colores("Rojo\nAzul\nVerde \nAmarillo"), COLORES)
 

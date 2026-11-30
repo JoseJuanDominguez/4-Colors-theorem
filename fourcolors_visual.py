@@ -51,13 +51,13 @@ EJEMPLO = {
 # --------------------------------------------------------------------------
 
 def parse_entrada(texto):
-    """Cada línea: `nodo vecino1 vecino2 ... |`. Devuelve {nodo: [vecinos]}."""
+    """Cada registro: `nodo vecino1 vecino2 ... |` (puede ocupar varias líneas o
+    compartir línea con otros, como en fourcolors.cpp). Devuelve {nodo: [vecinos]}."""
     grafo = {}
-    for linea in texto.splitlines():
-        linea = linea.split("|")[0].strip()
-        if not linea:
+    for registro in texto.split("|"):
+        numeros = [int(t) for t in registro.split()]
+        if not numeros:
             continue
-        numeros = [int(t) for t in linea.split()]
         nodo, vecinos = numeros[0], numeros[1:]
         grafo.setdefault(nodo, [])
         for v in vecinos:
