@@ -1,11 +1,13 @@
 import os
+import stat
 import sys
+import tempfile
 import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 from fourcolors_visual import (  # noqa: E402
-    EJEMPLO, colorear_backtracking, colorear_voraz, ejecutar, es_valida,
+    EJEMPLO, colorear_backtracking, colorear_voraz, ejecutar, es_valida, guardar_atomico,
     parse_colores, parse_entrada, serializar_entrada,
 )
 
@@ -31,6 +33,26 @@ class ParseTest(unittest.TestCase):
     def test_ida_y_vuelta(self):
         grafo = parse_entrada(serializar_entrada(EJEMPLO))
         self.assertEqual({n: sorted(v) for n, v in grafo.items()}, {n: sorted(v) for n, v in EJEMPLO.items()})
+
+
+class GuardarTest(unittest.TestCase):
+    def test_sigue_enlace_conserva_permisos_y_no_toca_tmp(self):
+        with tempfile.TemporaryDirectory() as d:
+            real, enlace, ajeno = (os.path.join(d, n) for n in ("real.in", "enlace.in", "real.in.tmp"))
+            with open(real, "w") as f:
+                f.write("viejo")
+            os.chmod(real, 0o600)
+            with open(ajeno, "w") as f:
+                f.write("ajeno")
+            os.symlink(real, enlace)
+            guardar_atomico(enlace, "nuevo")
+            self.assertTrue(os.path.islink(enlace))
+            with open(real) as f:
+                self.assertEqual(f.read(), "nuevo")
+            self.assertEqual(stat.S_IMODE(os.stat(real).st_mode), 0o600)
+            with open(ajeno) as f:
+                self.assertEqual(f.read(), "ajeno")
+            self.assertEqual(sorted(os.listdir(d)), ["enlace.in", "real.in", "real.in.tmp"])
 
 
 class AlgoritmosTest(unittest.TestCase):

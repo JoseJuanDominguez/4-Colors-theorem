@@ -10,7 +10,9 @@ import argparse
 import math
 import os
 import random
+import shutil
 import sys
+import tempfile
 
 DEFAULT_ENTRADA = "entrada.in"
 DEFAULT_COLORES = "colores.in"
@@ -81,18 +83,30 @@ def serializar_entrada(grafo):
 
 
 def guardar_atomico(ruta, texto):
-    """Escribe en un archivo temporal y lo renombra, para no dejar `ruta` a medias si falla."""
-    temporal = f"{ruta}.tmp"
+    """Escribe en un temporal único del mismo directorio y lo renombra, para no dejar
+    `ruta` a medias si falla. Sigue enlaces simbólicos y conserva los permisos."""
+    destino = os.path.realpath(ruta)
+    fd, temporal = tempfile.mkstemp(prefix=".fourcolors-", dir=os.path.dirname(destino))
     try:
-        with open(temporal, "w", encoding="utf-8") as f:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
             f.write(texto)
             f.flush()
             os.fsync(f.fileno())
-        os.replace(temporal, ruta)
-    except OSError:
+        if os.path.exists(destino):
+            shutil.copymode(destino, temporal)
+        else:
+            os.chmod(temporal, 0o666 & ~_umask())
+        os.replace(temporal, destino)
+    except BaseException:
         if os.path.exists(temporal):
             os.remove(temporal)
         raise
+
+
+def _umask():
+    actual = os.umask(0)
+    os.umask(actual)
+    return actual
 
 
 def simetrizar(grafo):
