@@ -202,7 +202,7 @@ def iniciar_gui(grafo, colores):
             self.seleccion = None
             self.arrastre = None
 
-            panel = ttk.Frame(root, padding=10)
+            panel = self.panel = ttk.Frame(root, padding=10)
             panel.pack(side=tk.RIGHT, fill=tk.Y)
             self.canvas = tk.Canvas(root, width=760, height=600, bg=FONDO, highlightthickness=0)
             self.canvas.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
@@ -526,9 +526,9 @@ def iniciar_gui(grafo, colores):
                 ttk.Label(fila, text=f"{col} ({conteo.get(col, 0)})").pack(side=tk.LEFT)
 
     root = tk.Tk()
-    App(root)
+    app = App(root)
     root.update_idletasks()
-    root.minsize(root.winfo_reqwidth(), root.winfo_reqheight())
+    root.minsize(app.panel.winfo_reqwidth() + 240, app.panel.winfo_reqheight())
     root.mainloop()
 
 
