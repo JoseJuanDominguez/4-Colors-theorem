@@ -454,8 +454,8 @@ def iniciar_gui(grafo, colores):
                 if self.algoritmo.get() != "Backtracking":
                     messagebox.showwarning(
                         "Sin colores",
-                        msg + "\n\nEl algoritmo voraz no siempre encuentra solución con 4 colores. "
-                              "Prueba con \"Backtracking\".")
+                        msg + f"\n\nEl algoritmo voraz no siempre encuentra solución con "
+                              f"{len(self.colores)} colores aunque exista. Prueba con \"Backtracking\".")
                 return False
             self.dibujar()
             return True
@@ -527,6 +527,8 @@ def iniciar_gui(grafo, colores):
 
     root = tk.Tk()
     App(root)
+    root.update_idletasks()
+    root.minsize(root.winfo_reqwidth(), root.winfo_reqheight())
     root.mainloop()
 
 
