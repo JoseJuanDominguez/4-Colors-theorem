@@ -108,30 +108,32 @@ def colorear_voraz(grafo, colores):
 
 
 def colorear_backtracking(grafo, colores):
-    """Backtracking: si un nodo se queda sin colores, deshace y prueba otro."""
+    """Backtracking iterativo: si un nodo se queda sin colores, deshace y prueba otro."""
     orden = sorted(grafo, key=lambda n: (-len(grafo[n]), n))
+    siguiente = [0] * len(orden)
     asignacion = {}
-
-    def resolver(i):
-        if i == len(orden):
-            return True
+    i, visitar = 0, True
+    while 0 <= i < len(orden):
         nodo = orden[i]
         usados = {asignacion[v] for v in grafo[nodo] if v in asignacion}
-        yield ("visitar", nodo, None, sorted(usados, key=colores.index))
-        for color in colores:
-            if color in usados:
-                continue
-            asignacion[nodo] = color
-            yield ("asignar", nodo, color, None)
-            exito = yield from resolver(i + 1)
-            if exito:
-                return True
+        if visitar:
+            yield ("visitar", nodo, None, sorted(usados, key=colores.index))
+            visitar = False
+        if nodo in asignacion:
             del asignacion[nodo]
             yield ("quitar", nodo, None, None)
-        return False
-
-    exito = yield from resolver(0)
-    if not exito:
+        while siguiente[i] < len(colores) and colores[siguiente[i]] in usados:
+            siguiente[i] += 1
+        if siguiente[i] < len(colores):
+            color = colores[siguiente[i]]
+            siguiente[i] += 1
+            asignacion[nodo] = color
+            yield ("asignar", nodo, color, None)
+            i, visitar = i + 1, True
+        else:
+            siguiente[i] = 0
+            i -= 1
+    if i < 0:
         yield ("fallo", None, None, "el grafo no se puede colorear con estos colores")
 
 

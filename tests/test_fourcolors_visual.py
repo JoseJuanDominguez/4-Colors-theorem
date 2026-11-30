@@ -56,6 +56,12 @@ class AlgoritmosTest(unittest.TestCase):
         self.assertTrue(exito)
         self.assertTrue(es_valida(grafo, asignacion))
 
+    def test_backtracking_camino_largo_sin_recursion(self):
+        grafo = {i: [j for j in (i - 1, i + 1) if 1 <= j <= 3000] for i in range(1, 3001)}
+        asignacion, exito = ejecutar(colorear_backtracking, grafo, ["Rojo", "Azul"])
+        self.assertTrue(exito)
+        self.assertTrue(es_valida(grafo, asignacion))
+
     def test_k5_no_se_puede_con_4(self):
         grafo = {i: [j for j in range(1, 6) if j != i] for i in range(1, 6)}
         self.assertFalse(ejecutar(colorear_backtracking, grafo, COLORES)[1])
