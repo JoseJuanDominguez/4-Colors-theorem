@@ -7,7 +7,7 @@ import unittest
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 from fourcolors_visual import (  # noqa: E402
-    EJEMPLO, colorear_backtracking, colorear_voraz, ejecutar, es_valida, guardar_atomico,
+    EJEMPLO, colorear_backtracking, colorear_voraz, ejecutar, es_valida, guardar_entrada,
     parse_colores, parse_entrada, serializar_entrada,
 )
 
@@ -45,7 +45,7 @@ class GuardarTest(unittest.TestCase):
             with open(ajeno, "w") as f:
                 f.write("ajeno")
             os.symlink(real, enlace)
-            guardar_atomico(enlace, "nuevo")
+            guardar_entrada(enlace, "nuevo")
             self.assertTrue(os.path.islink(enlace))
             with open(real) as f:
                 self.assertEqual(f.read(), "nuevo")

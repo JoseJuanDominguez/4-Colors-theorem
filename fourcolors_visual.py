@@ -8,11 +8,8 @@ Uso:
 
 import argparse
 import math
-import os
 import random
-import shutil
 import sys
-import tempfile
 
 DEFAULT_ENTRADA = "entrada.in"
 DEFAULT_COLORES = "colores.in"
@@ -82,31 +79,10 @@ def serializar_entrada(grafo):
     return "\n".join(lineas) + "\n"
 
 
-def guardar_atomico(ruta, texto):
-    """Escribe en un temporal único del mismo directorio y lo renombra, para no dejar
-    `ruta` a medias si falla. Sigue enlaces simbólicos y conserva los permisos."""
-    destino = os.path.realpath(ruta)
-    fd, temporal = tempfile.mkstemp(prefix=".fourcolors-", dir=os.path.dirname(destino))
-    try:
-        with os.fdopen(fd, "w", encoding="utf-8") as f:
-            f.write(texto)
-            f.flush()
-            os.fsync(f.fileno())
-        if os.path.exists(destino):
-            shutil.copymode(destino, temporal)
-        else:
-            os.chmod(temporal, 0o666 & ~_umask())
-        os.replace(temporal, destino)
-    except BaseException:
-        if os.path.exists(temporal):
-            os.remove(temporal)
-        raise
-
-
-def _umask():
-    actual = os.umask(0)
-    os.umask(actual)
-    return actual
+def guardar_entrada(ruta, texto):
+    """Escribe sobre el mismo archivo: conserva enlaces simbólicos, permisos y grupo."""
+    with open(ruta, "w", encoding="utf-8") as f:
+        f.write(texto)
 
 
 def simetrizar(grafo):
@@ -336,7 +312,7 @@ def iniciar_gui(grafo, colores):
             ruta = filedialog.asksaveasfilename(defaultextension=".in", initialfile="entrada.in")
             if ruta:
                 try:
-                    guardar_atomico(ruta, serializar_entrada(self.grafo))
+                    guardar_entrada(ruta, serializar_entrada(self.grafo))
                 except OSError as e:
                     messagebox.showerror("Error", f"No se pudo guardar el archivo:\n{e}")
 
