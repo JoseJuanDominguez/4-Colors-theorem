@@ -259,7 +259,13 @@ def iniciar_gui(grafo, colores):
         def aleatorio(self):
             n = random.randint(8, 14)
             w, h = self.tam
-            pts = {i + 1: (random.uniform(60, w - 60), random.uniform(80, h - 50)) for i in range(n)}
+            pts = {}
+            for _ in range(2000):
+                if len(pts) == n:
+                    break
+                p = (random.uniform(60, w - 60), random.uniform(80, h - 50))
+                if all(math.dist(p, q) > 3 * RADIO for q in pts.values()):
+                    pts[len(pts) + 1] = p
             grafo = {i: [] for i in pts}
             candidatos = sorted(
                 ((a, b) for a in pts for b in pts if a < b),
