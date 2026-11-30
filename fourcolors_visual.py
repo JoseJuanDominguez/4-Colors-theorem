@@ -8,6 +8,7 @@ Uso:
 
 import argparse
 import math
+import os
 import random
 import sys
 
@@ -76,6 +77,21 @@ def serializar_entrada(grafo):
         partes = [str(nodo)] + [str(v) for v in sorted(grafo[nodo])]
         lineas.append(" ".join(partes) + " |")
     return "\n".join(lineas) + "\n"
+
+
+def guardar_atomico(ruta, texto):
+    """Escribe en un archivo temporal y lo renombra, para no dejar `ruta` a medias si falla."""
+    temporal = f"{ruta}.tmp"
+    try:
+        with open(temporal, "w", encoding="utf-8") as f:
+            f.write(texto)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(temporal, ruta)
+    except OSError:
+        if os.path.exists(temporal):
+            os.remove(temporal)
+        raise
 
 
 def simetrizar(grafo):
@@ -304,8 +320,10 @@ def iniciar_gui(grafo, colores):
         def guardar(self):
             ruta = filedialog.asksaveasfilename(defaultextension=".in", initialfile="entrada.in")
             if ruta:
-                with open(ruta, "w", encoding="utf-8") as f:
-                    f.write(serializar_entrada(self.grafo))
+                try:
+                    guardar_atomico(ruta, serializar_entrada(self.grafo))
+                except OSError as e:
+                    messagebox.showerror("Error", f"No se pudo guardar el archivo:\n{e}")
 
         # ---------------- edición ----------------
         def redimensionar(self, e):
